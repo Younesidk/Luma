@@ -18,3 +18,7 @@ luma_wallpaper_providers_report.md
 *.nupkg
 *-Setup.exe
 *-Portable.zip
+
+# Local notes for AI agents (not shared)
+AGENTS.md
+CLAUDE.local.md
