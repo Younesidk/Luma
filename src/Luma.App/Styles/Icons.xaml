@@ -16,6 +16,7 @@
   <x:String x:Key="Icon.Pause">M7 4h3v16H7Z M14 4h3v16h-3Z</x:String>
   <x:String x:Key="Icon.Stop">M6 6h12v12H6Z</x:String>
   <x:String x:Key="Icon.Monitor">M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M8 21h8 M12 17v4</x:String>
+  <x:String x:Key="Icon.Fullscreen">M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2 M8 8h8a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z</x:String>
   <x:String x:Key="Icon.Close">M18 6L6 18 M6 6l12 12</x:String>
   <x:String x:Key="Icon.Minimize">M5 12h14</x:String>
   <x:String x:Key="Icon.Maximize">M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z</x:String>

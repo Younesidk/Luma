@@ -7,14 +7,39 @@ using Windows.Storage.Streams;
 
 namespace Luma.App.Services;
 
+/// <summary>A decoded image that stays alive until the lease is disposed.</summary>
+public interface IImageLease : IDisposable
+{
+    /// <summary>The image to assign to <c>Image.Source</c> (UI thread only).</summary>
+    ImageSource Source { get; }
+
+    /// <summary>Size of the decoded image, which may be smaller than the original.</summary>
+    int PixelWidth { get; }
+
+    int PixelHeight { get; }
+}
+
+/// <summary>The loading half of <see cref="ImageLoader"/>, so view models can be tested without WinUI.</summary>
+public interface IImageLoader
+{
+    /// <summary>Loads (or reuses) a cached thumbnail from an address or a file.</summary>
+    Task<IImageLease> AcquireThumbnailAsync(string source, int decodeWidth, CancellationToken ct);
+
+    /// <summary>Loads one larger, uncached image from an address or a file.</summary>
+    Task<IImageLease> AcquirePreviewAsync(string url, int decodeWidth, CancellationToken ct);
+}
+
 /// <summary>
 /// Decodes images for display with a small, strictly bounded memory footprint:
 /// bitmaps are decoded (by WIC, off the UI thread) straight to the display width, decoding is limited to a few parallel jobs,
 /// and decoded thumbnails live in an LRU cache that is evicted by count and by bytes. A bitmap that is still on screen
 /// (leased) is never disposed; it is released once the last lease is returned.
 /// </summary>
-public sealed class ImageLoader
+public sealed class ImageLoader : IImageLoader
 {
+    /// <summary>The largest remote file <see cref="AcquirePreviewAsync"/> downloads.</summary>
+    public const long MaxPreviewBytes = 30L * 1024 * 1024;
+
     private const long BytesPerItemBudget = 600 * 1024;
 
     private readonly IImageFetcher _fetcher;
@@ -92,11 +117,17 @@ public sealed class ImageLoader
     {
         var isRemote = Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https";
         var bytes = isRemote
-            ? await _fetcher.GetImageAsync(url, 30L * 1024 * 1024, ct)
+            ? await _fetcher.GetImageAsync(url, MaxPreviewBytes, ct)
             : await File.ReadAllBytesAsync(url, ct);
         var decoded = await DecodeAsync(bytes, decodeWidth, BitmapInterpolationMode.Fant, ct);
         return new ImageLease(this, new Entry("preview", decoded) { RefCount = 1, Cached = false });
     }
+
+    async Task<IImageLease> IImageLoader.AcquireThumbnailAsync(string source, int decodeWidth, CancellationToken ct) =>
+        await AcquireThumbnailAsync(source, decodeWidth, ct);
+
+    async Task<IImageLease> IImageLoader.AcquirePreviewAsync(string url, int decodeWidth, CancellationToken ct) =>
+        await AcquirePreviewAsync(url, decodeWidth, ct);
 
     public void Clear()
     {
@@ -254,7 +285,7 @@ public sealed class ImageLoader
 }
 
 /// <summary>Keeps a decoded image alive while it is displayed.</summary>
-public sealed class ImageLease : IDisposable
+public sealed class ImageLease : IImageLease
 {
     private readonly ImageLoader _loader;
     private ImageLoader.Entry? _entry;

@@ -1,4 +1,5 @@
 using Luma.App.ViewModels;
+using Luma.Core.Enums;
 using Luma.Core.Models;
 
 namespace Luma.App.Services;
@@ -41,6 +42,23 @@ public interface IPreviewService
 {
     void Open(WallpaperItemViewModel item, IReadOnlyList<WallpaperItemViewModel> context);
 
+    void Close();
+}
+
+/// <summary>
+/// Shows a wallpaper full screen in its own window, as if it were set on the desktop. UI thread only.
+/// The in-window detail view is <see cref="IPreviewService"/>.
+/// </summary>
+public interface IDesktopPreviewService
+{
+    /// <summary>
+    /// Opens the preview, replacing one that shows another wallpaper. Does nothing when this wallpaper is already shown or
+    /// there is no main window. <paramref name="thumbnailSource"/> is shown until the full image is ready. Without a
+    /// <paramref name="fitMode"/> the default from the settings is used, as when the wallpaper is applied.
+    /// </summary>
+    void Show(Wallpaper wallpaper, string? thumbnailSource, WallpaperFitMode? fitMode = null);
+
+    /// <summary>Closes an open preview immediately, without animation.</summary>
     void Close();
 }
 

@@ -274,6 +274,12 @@ public sealed partial class MainWindow : Window
 
         if (e.Key == VirtualKey.Escape)
         {
+            // Auto-repeat: a held Esc that closed one layer must not go on to close the next.
+            if (e.KeyStatus.WasKeyDown)
+            {
+                e.Handled = true;
+                return;
+            }
             if (ViewModel.Dialogs.IsOpen) ViewModel.Dialogs.CancelCurrent();
             else if (ViewModel.PreviewViewModel is not null) ViewModel.ClosePreview();
             else if (PageHost.Content is IEscapeHandler page && page.HandleEscape()) { }

@@ -44,6 +44,7 @@ public static class LumaHost
         services.AddSingleton<UiDispatcher>();
         services.AddSingleton<IUiDispatcher>(sp => sp.GetRequiredService<UiDispatcher>());
         services.AddSingleton<ImageLoader>();
+        services.AddSingleton<IImageLoader>(sp => sp.GetRequiredService<ImageLoader>());
         services.AddSingleton<IImageTranscoder, ImageTranscoder>();
         services.AddSingleton<MemoryDiagnostics>();
         services.AddSingleton<ThemeService>();
@@ -53,6 +54,8 @@ public static class LumaHost
         services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());
         services.AddSingleton<PreviewService>();
         services.AddSingleton<IPreviewService>(sp => sp.GetRequiredService<PreviewService>());
+        services.AddSingleton<DesktopPreviewService>();
+        services.AddSingleton<IDesktopPreviewService>(sp => sp.GetRequiredService<DesktopPreviewService>());
         services.AddSingleton<ShellViewModel>();
         services.AddSingleton<NavigationService>();
         services.AddSingleton<INavigationService>(sp => sp.GetRequiredService<NavigationService>());

@@ -43,17 +43,19 @@ public sealed partial class PreviewViewModel : ObservableObject, IDisposable
     private readonly ISettingsService _settings;
     private readonly IDownloadLibrary _library;
     private readonly IPreviewService _service;
+    private readonly IDesktopPreviewService _desktopPreview;
     private readonly ILogger<PreviewViewModel> _logger;
     private CancellationTokenSource? _cts;
     private ImageLease? _thumbLease;
     private ImageLease? _fullLease;
 
     public PreviewViewModel(WallpaperItemViewModel item, IReadOnlyList<WallpaperItemViewModel> context, IPreviewService service,
-        ImageLoader loader, WallpaperActions actions, IProviderRegistry providers, ISettingsService settings,
+        IDesktopPreviewService desktopPreview, ImageLoader loader, WallpaperActions actions, IProviderRegistry providers, ISettingsService settings,
         IDownloadLibrary library, ILogger<PreviewViewModel> logger)
     {
         _context = context;
         _service = service;
+        _desktopPreview = desktopPreview;
         _loader = loader;
         _actions = actions;
         _providers = providers;
@@ -163,6 +165,10 @@ public sealed partial class PreviewViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private Task ToggleFavoriteAsync() => _actions.ToggleFavoriteAsync(Item.Wallpaper);
+
+    /// <summary>Full screen, with the fit mode that "Set as wallpaper" would use.</summary>
+    [RelayCommand]
+    private void PreviewAsWallpaper() => _desktopPreview.Show(Item.Wallpaper, Item.ThumbnailSource, SelectedFit);
 
     [RelayCommand]
     private Task DownloadAsync() => _actions.DownloadAsync(Item.Wallpaper);

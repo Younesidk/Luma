@@ -43,6 +43,8 @@ server.
 - **Preview**: shows the cached thumbnail instantly, then one larger image (decoded to at most 2400 px); details
   (uploader, tags, palette) are fetched from the provider, license and attribution are shown where required.
   `←` / `→` move through the gallery, `Esc` closes.
+- **Preview as wallpaper**: see a picture full screen as if it were already on your desktop, from any gallery card or the
+  preview, with the fit mode you would apply it with. A click or `Esc` returns to Luma; nothing on the desktop changes.
 - **Apply wallpapers** on Windows (all six fit modes). The infrastructure layer also has Linux appliers (GNOME, Cinnamon,
   MATE, KDE Plasma, XFCE, Sway, `feh`), but the WinUI 3 app itself runs on Windows only.
 - **Downloads and local library**: bounded concurrent downloads with progress and cancel, validation of the received

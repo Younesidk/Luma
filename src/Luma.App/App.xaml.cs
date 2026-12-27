@@ -91,6 +91,7 @@ public partial class App : Application
         var services = _services ?? throw new InvalidOperationException("Services are not built yet.");
         var window = new MainWindow(services.GetRequiredService<ShellViewModel>());
         services.GetRequiredService<FileDialogService>().Owner = window;
+        services.GetRequiredService<DesktopPreviewService>().Owner = window;
         services.GetRequiredService<ThemeService>().Attach(window.RootElement);
         window.Closed += OnMainWindowClosed;
         _window = window;
@@ -131,6 +132,8 @@ public partial class App : Application
     {
         if (_quitting) return;
         _quitting = true;
+        // Before the main window goes: OnMainWindowClosed returns early while quitting and would leave the preview open.
+        if (_services is not null) _services.GetRequiredService<DesktopPreviewService>().Owner = null;
         _window?.Close();
         Shutdown();
         Exit();
@@ -157,6 +160,7 @@ public partial class App : Application
 
         _services.GetRequiredService<ShellViewModel>().OnWindowClosed();
         _services.GetRequiredService<FileDialogService>().Owner = null;
+        _services.GetRequiredService<DesktopPreviewService>().Owner = null;
         _services.GetRequiredService<ThemeService>().Attach(null);
         _services.GetRequiredService<ImageLoader>().Clear();
 

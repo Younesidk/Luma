@@ -17,14 +17,16 @@ public sealed partial class WallpaperItemViewModel : ObservableObject,
 {
     private readonly WallpaperActions _actions;
     private readonly IPreviewService _preview;
+    private readonly IDesktopPreviewService _desktopPreview;
     private readonly string _providerName;
 
     public WallpaperItemViewModel(Wallpaper wallpaper, WallpaperActions actions, IPreviewService preview,
-        IFavoritesService favorites, IDownloadLibrary library, string providerName)
+        IDesktopPreviewService desktopPreview, IFavoritesService favorites, IDownloadLibrary library, string providerName)
     {
         Wallpaper = wallpaper;
         _actions = actions;
         _preview = preview;
+        _desktopPreview = desktopPreview;
         _providerName = providerName;
         _isFavorite = favorites.IsFavorite(wallpaper.Key);
         _isDownloaded = library.IsDownloaded(wallpaper.Key);
@@ -88,6 +90,9 @@ public sealed partial class WallpaperItemViewModel : ObservableObject,
     private void Open() => _preview.Open(this, ContextProvider?.Invoke() ?? [this]);
 
     [RelayCommand]
+    private void PreviewAsWallpaper() => _desktopPreview.Show(Wallpaper, ThumbnailSource);
+
+    [RelayCommand]
     private Task ToggleFavoriteAsync() => _actions.ToggleFavoriteAsync(Wallpaper);
 
     [RelayCommand]
@@ -133,11 +138,11 @@ public sealed partial class WallpaperItemViewModel : ObservableObject,
 }
 
 /// <summary>Creates card view models with the shared services they need.</summary>
-public sealed class WallpaperItemFactory(WallpaperActions actions, IPreviewService preview, IFavoritesService favorites,
-    IDownloadLibrary library, IProviderRegistry providers)
+public sealed class WallpaperItemFactory(WallpaperActions actions, IPreviewService preview, IDesktopPreviewService desktopPreview,
+    IFavoritesService favorites, IDownloadLibrary library, IProviderRegistry providers)
 {
     public WallpaperItemViewModel Create(Wallpaper wallpaper, Func<IReadOnlyList<WallpaperItemViewModel>>? context = null) =>
-        new(wallpaper, actions, preview, favorites, library, providers.GetDisplayName(wallpaper.ProviderId))
+        new(wallpaper, actions, preview, desktopPreview, favorites, library, providers.GetDisplayName(wallpaper.ProviderId))
         {
             ContextProvider = context
         };

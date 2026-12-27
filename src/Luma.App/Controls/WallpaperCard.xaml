@@ -14,6 +14,7 @@
     <Button.ContextFlyout>
       <MenuFlyout>
         <MenuFlyoutItem Text="Open preview" Command="{x:Bind ViewModel.OpenCommand, Mode=OneWay}" />
+        <MenuFlyoutItem Text="Preview as wallpaper" Command="{x:Bind ViewModel.PreviewAsWallpaperCommand, Mode=OneWay}" />
         <MenuFlyoutItem Text="Set as wallpaper" Command="{x:Bind ViewModel.ApplyCommand, Mode=OneWay}" />
         <MenuFlyoutItem Text="Download" Command="{x:Bind ViewModel.DownloadCommand, Mode=OneWay}"
                         IsEnabled="{x:Bind ViewModel.CanDownload, Mode=OneWay, FallbackValue=False}" />
@@ -92,6 +93,18 @@
           <c:LucideIcon Data="{StaticResource Icon.Monitor}" Size="16" />
         </Button>
       </StackPanel>
+
+      <!-- Full-screen preview, left of the heart (the bottom row has no room for it on compact cards) -->
+      <Button Style="{StaticResource GlassButtonStyle}" Command="{x:Bind ViewModel.PreviewAsWallpaperCommand, Mode=OneWay}"
+              Opacity="{x:Bind RevealOpacity(IsRevealed), Mode=OneWay}"
+              IsHitTestVisible="{x:Bind IsRevealed, Mode=OneWay}"
+              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,50,0"
+              ToolTipService.ToolTip="Preview as wallpaper" AutomationProperties.Name="Preview as wallpaper">
+        <Button.OpacityTransition>
+          <ScalarTransition Duration="0:0:0.16" />
+        </Button.OpacityTransition>
+        <c:LucideIcon Data="{StaticResource Icon.Fullscreen}" Size="16" />
+      </Button>
 
       <!-- Favorite, top-right: revealed on hover/focus, always shown (pink, filled) while favorited -->
       <Button x:Name="HeartButton" Style="{StaticResource GlassButtonStyle}"
