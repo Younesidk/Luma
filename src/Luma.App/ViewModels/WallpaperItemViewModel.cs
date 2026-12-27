@@ -83,6 +83,8 @@ public sealed partial class WallpaperItemViewModel : ObservableObject,
 
     public bool CanRemove => RemoveHandler is not null;
 
+    public bool CanSetLockScreen => _actions.CanSetLockScreen;
+
     [RelayCommand]
     private Task RemoveAsync() => RemoveHandler?.Invoke(this) ?? Task.CompletedTask;
 
@@ -100,6 +102,9 @@ public sealed partial class WallpaperItemViewModel : ObservableObject,
 
     [RelayCommand]
     private Task ApplyAsync() => _actions.ApplyAsync(Wallpaper);
+
+    [RelayCommand]
+    private Task SetLockScreenAsync() => _actions.SetLockScreenAsync(Wallpaper);
 
     [RelayCommand]
     private Task AddToCollectionAsync() => _actions.AddToCollectionAsync(Wallpaper);

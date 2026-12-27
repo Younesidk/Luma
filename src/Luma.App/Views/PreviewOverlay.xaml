@@ -152,6 +152,16 @@
             <TextBlock Text="{x:Bind ViewModel.ApplyNote, Mode=OneWay}" Style="{StaticResource MetaTextStyle}" TextWrapping="Wrap"
                        Visibility="{x:Bind v:BindHelpers.Collapsed(ViewModel.CanApply), Mode=OneWay, FallbackValue=Collapsed}" />
 
+            <Button Style="{StaticResource SidebarActionButtonStyle}" Command="{x:Bind ViewModel.SetLockScreenCommand, Mode=OneWay}"
+                    IsEnabled="{x:Bind v:BindHelpers.Not(ViewModel.IsSettingLockScreen), Mode=OneWay, FallbackValue=True}"
+                    Visibility="{x:Bind ViewModel.CanSetLockScreen, Mode=OneWay, FallbackValue=Collapsed}"
+                    AutomationProperties.Name="Set as lock screen">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                <c:LucideIcon Data="{StaticResource Icon.Lock}" Size="16" VerticalAlignment="Center" /><TextBlock Text="{x:Bind ViewModel.LockScreenLabel, Mode=OneWay}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <ProgressBar Style="{StaticResource LumaProgressBarStyle}" Minimum="0" Maximum="1" Value="{x:Bind ViewModel.LockScreenProgress, Mode=OneWay}"
+                         Visibility="{x:Bind ViewModel.IsSettingLockScreen, Mode=OneWay, FallbackValue=Collapsed}" />
             <Button Style="{StaticResource SidebarActionButtonStyle}" Command="{x:Bind ViewModel.PreviewAsWallpaperCommand, Mode=OneWay}"
                     AutomationProperties.Name="Preview as wallpaper">
               <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">

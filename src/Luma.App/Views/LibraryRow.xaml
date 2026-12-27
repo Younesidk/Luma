@@ -40,6 +40,12 @@
                 ToolTipService.ToolTip="Set as wallpaper" AutomationProperties.Name="Set as wallpaper">
           <c:LucideIcon Data="{StaticResource Icon.Monitor}" Size="18" />
         </Button>
+        <Button Style="{StaticResource IconButtonStyle}" Command="{x:Bind ViewModel.SetLockScreenCommand, Mode=OneWay}"
+                IsEnabled="{x:Bind ViewModel.FileExists, Mode=OneWay, FallbackValue=False}"
+                Visibility="{x:Bind ViewModel.CanSetLockScreen, Mode=OneWay, FallbackValue=Collapsed}"
+                ToolTipService.ToolTip="Set as lock screen" AutomationProperties.Name="Set as lock screen">
+          <c:LucideIcon Data="{StaticResource Icon.Lock}" Size="18" />
+        </Button>
         <Button Style="{StaticResource IconButtonStyle}" Command="{x:Bind ViewModel.ShowInFolderCommand, Mode=OneWay}"
                 IsEnabled="{x:Bind ViewModel.FileExists, Mode=OneWay, FallbackValue=False}"
                 ToolTipService.ToolTip="Show in folder" AutomationProperties.Name="Show in folder">

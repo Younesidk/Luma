@@ -238,7 +238,7 @@ public interface IWallpaperApplier
     Task<ApplyResult> ApplyAsync(string filePath, WallpaperFitMode fitMode, CancellationToken cancellationToken = default);
 }
 
-/// <summary>High level "make this wallpaper my desktop background" workflow (download if needed, apply, record history).</summary>
+/// <summary>High level "make this wallpaper my desktop background / lock screen" workflow (download if needed, apply, record history).</summary>
 public interface IWallpaperApplyService
 {
     WallpaperApplierCapabilities Capabilities { get; }
@@ -246,6 +246,13 @@ public interface IWallpaperApplyService
     Task<ApplyResult> ApplyAsync(Wallpaper wallpaper, WallpaperFitMode fitMode, IProgress<double>? downloadProgress = null, CancellationToken cancellationToken = default);
 
     Task<ApplyResult> ApplyFileAsync(string filePath, Wallpaper? wallpaper, WallpaperFitMode fitMode, CancellationToken cancellationToken = default);
+
+    bool CanSetLockScreen { get; }
+
+    /// <summary>Sets the lock screen picture. The desktop, a live wallpaper and the history are left alone.</summary>
+    Task<ApplyResult> SetLockScreenAsync(Wallpaper wallpaper, IProgress<double>? downloadProgress = null, CancellationToken cancellationToken = default);
+
+    Task<ApplyResult> SetLockScreenFileAsync(string filePath, CancellationToken cancellationToken = default);
 }
 
 public interface IRotationService : IAsyncDisposable

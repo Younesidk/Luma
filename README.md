@@ -47,6 +47,8 @@ server.
   preview, with the fit mode you would apply it with. A click or `Esc` returns to Luma; nothing on the desktop changes.
 - **Apply wallpapers** on Windows (all six fit modes). The infrastructure layer also has Linux appliers (GNOME, Cinnamon,
   MATE, KDE Plasma, XFCE, Sway, `feh`), but the WinUI 3 app itself runs on Windows only.
+- **Set as lock screen**: use a picture as your Windows lock screen, from a gallery card, the preview or your library.
+  It replaces Windows Spotlight or a slideshow if one was active, and Windows always fills the screen with it.
 - **Downloads and local library**: bounded concurrent downloads with progress and cancel, validation of the received
   file (real image header check, never trusting the Content-Type), duplicate detection (by wallpaper and by content
   hash), safe file names, disk-full and permission errors explained in plain language, importing existing images,

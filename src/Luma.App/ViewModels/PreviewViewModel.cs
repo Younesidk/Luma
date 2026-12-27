@@ -66,6 +66,7 @@ public sealed partial class PreviewViewModel : ObservableObject, IDisposable
         var capabilities = actions.ApplierCapabilities;
         CanApply = capabilities.IsSupported;
         ApplyNote = capabilities.Notes;
+        CanSetLockScreen = actions.CanSetLockScreen;
         FitModes = capabilities.SupportedFitModes.Count > 0 ? capabilities.SupportedFitModes : [WallpaperFitMode.Fill];
         _selectedFit = FitModes.Contains(settings.Current.DefaultFitMode) ? settings.Current.DefaultFitMode : FitModes[0];
 
@@ -77,6 +78,7 @@ public sealed partial class PreviewViewModel : ObservableObject, IDisposable
     public IReadOnlyList<WallpaperFitMode> FitModes { get; }
     public bool CanApply { get; }
     public string? ApplyNote { get; }
+    public bool CanSetLockScreen { get; }
 
     [ObservableProperty]
     private WallpaperItemViewModel _item;
@@ -121,6 +123,18 @@ public sealed partial class PreviewViewModel : ObservableObject, IDisposable
     private double _applyProgress;
 
     public string ApplyLabel => IsApplying ? (ApplyProgress is > 0 and < 1 ? $"Downloading {ApplyProgress:P0}" : "Applying…") : "Set as wallpaper";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LockScreenLabel))]
+    private bool _isSettingLockScreen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LockScreenLabel))]
+    private double _lockScreenProgress;
+
+    public string LockScreenLabel => IsSettingLockScreen
+        ? (LockScreenProgress is > 0 and < 1 ? $"Downloading {LockScreenProgress:P0}" : "Setting lock screen…")
+        : "Set as lock screen";
 
     public bool HasPrevious => Index > 0;
     public bool HasNext => Index >= 0 && Index < _context.Count - 1;
@@ -209,6 +223,24 @@ public sealed partial class PreviewViewModel : ObservableObject, IDisposable
         {
             IsApplying = false;
             ApplyProgress = 0;
+        }
+    }
+
+    [RelayCommand]
+    private async Task SetLockScreenAsync()
+    {
+        if (IsSettingLockScreen || !CanSetLockScreen) return;
+        IsSettingLockScreen = true;
+        LockScreenProgress = 0;
+        try
+        {
+            var progress = new Progress<double>(p => LockScreenProgress = p);
+            await _actions.SetLockScreenAsync(Item.Wallpaper, progress);
+        }
+        finally
+        {
+            IsSettingLockScreen = false;
+            LockScreenProgress = 0;
         }
     }
 

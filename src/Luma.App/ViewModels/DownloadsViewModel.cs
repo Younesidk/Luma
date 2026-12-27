@@ -87,6 +87,7 @@ public sealed partial class LibraryItemViewModel : ObservableObject
     public string ResolutionText => Download.Wallpaper.Resolution?.Label ?? "Unknown size";
     public string SizeText => ByteSizeFormatter.Format(Download.FileSizeBytes);
     public string DateText => Download.DownloadedAt.ToLocalTime().ToString("MMM d, yyyy");
+    public bool CanSetLockScreen => _owner.CanSetLockScreen;
     public string MetaText => $"{ResolutionText}  ·  {SizeText}  ·  {DateText}";
 
     [RelayCommand]
@@ -94,6 +95,9 @@ public sealed partial class LibraryItemViewModel : ObservableObject
 
     [RelayCommand]
     private Task ApplyAsync() => _owner.ApplyAsync(this);
+
+    [RelayCommand]
+    private Task SetLockScreenAsync() => _owner.SetLockScreenAsync(this);
 
     [RelayCommand]
     private void ShowInFolder() => _owner.ShowInFolder(this);
@@ -280,6 +284,10 @@ public sealed partial class DownloadsViewModel : PageViewModel
     }
 
     internal Task ApplyAsync(LibraryItemViewModel row) => _actions.ApplyLocalAsync(row.Download);
+
+    internal bool CanSetLockScreen => _actions.CanSetLockScreen;
+
+    internal Task SetLockScreenAsync(LibraryItemViewModel row) => _actions.SetLockScreenLocalAsync(row.Download);
 
     internal void ShowInFolder(LibraryItemViewModel row) => _actions.ShowInFolder(row.Download.FilePath);
 

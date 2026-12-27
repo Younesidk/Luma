@@ -41,6 +41,8 @@ public sealed class WallpaperActions
 
     public WallpaperApplierCapabilities ApplierCapabilities => _applyService.Capabilities;
 
+    public bool CanSetLockScreen => _applyService.CanSetLockScreen;
+
     public async Task ToggleFavoriteAsync(Wallpaper wallpaper)
     {
         try
@@ -109,6 +111,31 @@ public sealed class WallpaperActions
         {
             _logger.LogError(ex, "Applying local wallpaper failed");
             _toasts.Show("Something went wrong while applying the wallpaper.", ToastKind.Error);
+            return ApplyResult.Fail(ApplyFailureReason.Unknown, "Unexpected failure");
+        }
+    }
+
+    public Task<ApplyResult> SetLockScreenAsync(Wallpaper wallpaper, IProgress<double>? progress = null) =>
+        SetLockScreenAsync(() => _applyService.SetLockScreenAsync(wallpaper, progress), wallpaper.Key);
+
+    public Task<ApplyResult> SetLockScreenLocalAsync(DownloadedWallpaper download) =>
+        SetLockScreenAsync(() => _applyService.SetLockScreenFileAsync(download.FilePath), download.Wallpaper.Key);
+
+    private async Task<ApplyResult> SetLockScreenAsync(Func<Task<ApplyResult>> apply, string key)
+    {
+        try
+        {
+            var result = await apply();
+            if (result.Success)
+                _toasts.Show("Lock screen updated", ToastKind.Success);
+            else
+                _toasts.Show(result.Message ?? "The lock screen couldn't be changed.", ToastKind.Error);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Setting {Key} as lock screen failed unexpectedly", key);
+            _toasts.Show("Something went wrong while changing the lock screen.", ToastKind.Error);
             return ApplyResult.Fail(ApplyFailureReason.Unknown, "Unexpected failure");
         }
     }

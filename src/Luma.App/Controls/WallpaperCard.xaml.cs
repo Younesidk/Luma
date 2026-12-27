@@ -20,9 +20,16 @@ public sealed partial class WallpaperCard : UserControl
     public static readonly DependencyProperty IsRevealedProperty = DependencyProperty.Register(
         nameof(IsRevealed), typeof(bool), typeof(WallpaperCard), new PropertyMetadata(false));
 
+    public static readonly DependencyProperty HasRoomForLockScreenProperty = DependencyProperty.Register(
+        nameof(HasRoomForLockScreen), typeof(bool), typeof(WallpaperCard), new PropertyMetadata(false));
+
     private const float HoverScale = 1.018f;
     private const float PressedScale = 1.004f;
     private const float CornerRadiusPx = 14f;
+
+    // Bottom row with three actions: 14 margin + 76 longest resolution ("15360×8640") + 10 gap + 124 actions
+    // (3 × 34 buttons + 2 × 6 spacing + 10 margin).
+    private const double LockScreenMinCardWidth = 224;
 
     private static readonly SolidColorBrush FavoriteBrush = new(ColorHelper.FromArgb(0xFF, 0xFF, 0x7A, 0x93));
     private static readonly SolidColorBrush GlassForegroundBrush = new(ColorHelper.FromArgb(0xFF, 0xF3, 0xF3, 0xFA));
@@ -42,6 +49,8 @@ public sealed partial class WallpaperCard : UserControl
         {
             Card.CenterPoint = new Vector3((float)e.NewSize.Width / 2, (float)e.NewSize.Height / 2, 0);
             UpdateClip(e.NewSize);
+            // The grid sets the card's size, so showing or hiding the button never changes it (no layout loop).
+            HasRoomForLockScreen = e.NewSize.Width >= LockScreenMinCardWidth;
         };
 
         // Buttons mark pointer events handled; listen to handled ones too.
@@ -67,9 +76,15 @@ public sealed partial class WallpaperCard : UserControl
     /// <summary>True while hovered or while keyboard focus is inside the card (drives the reveal animations).</summary>
     public bool IsRevealed { get => (bool)GetValue(IsRevealedProperty); private set => SetValue(IsRevealedProperty, value); }
 
+    /// <summary>True when the card is wide enough for the lock screen button next to the resolution text.</summary>
+    public bool HasRoomForLockScreen { get => (bool)GetValue(HasRoomForLockScreenProperty); private set => SetValue(HasRoomForLockScreenProperty, value); }
+
     public double RevealOpacity(bool revealed) => revealed ? 1 : 0;
 
     public double HeartOpacity(bool isFavorite, bool revealed) => isFavorite || revealed ? 1 : 0;
+
+    public Visibility LockScreenVisibility(bool canSetLockScreen, bool hasRoom) =>
+        canSetLockScreen && hasRoom ? Visibility.Visible : Visibility.Collapsed;
 
     public Brush HeartBrush(bool isFavorite) => isFavorite ? FavoriteBrush : GlassForegroundBrush;
 

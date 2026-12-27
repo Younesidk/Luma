@@ -16,6 +16,8 @@
         <MenuFlyoutItem Text="Open preview" Command="{x:Bind ViewModel.OpenCommand, Mode=OneWay}" />
         <MenuFlyoutItem Text="Preview as wallpaper" Command="{x:Bind ViewModel.PreviewAsWallpaperCommand, Mode=OneWay}" />
         <MenuFlyoutItem Text="Set as wallpaper" Command="{x:Bind ViewModel.ApplyCommand, Mode=OneWay}" />
+        <MenuFlyoutItem Text="Set as lock screen" Command="{x:Bind ViewModel.SetLockScreenCommand, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.CanSetLockScreen, Mode=OneWay, FallbackValue=Collapsed}" />
         <MenuFlyoutItem Text="Download" Command="{x:Bind ViewModel.DownloadCommand, Mode=OneWay}"
                         IsEnabled="{x:Bind ViewModel.CanDownload, Mode=OneWay, FallbackValue=False}" />
         <MenuFlyoutSeparator />
@@ -87,6 +89,12 @@
                 IsEnabled="{x:Bind ViewModel.CanDownload, Mode=OneWay, FallbackValue=False}"
                 ToolTipService.ToolTip="Download" AutomationProperties.Name="Download wallpaper">
           <c:LucideIcon Data="{StaticResource Icon.Download}" Size="16" />
+        </Button>
+        <!-- Only on cards wide enough for a third button; narrower ones keep it in the context menu -->
+        <Button Style="{StaticResource GlassButtonStyle}" Command="{x:Bind ViewModel.SetLockScreenCommand, Mode=OneWay}"
+                Visibility="{x:Bind LockScreenVisibility(ViewModel.CanSetLockScreen, HasRoomForLockScreen), Mode=OneWay, FallbackValue=Collapsed}"
+                ToolTipService.ToolTip="Set as lock screen" AutomationProperties.Name="Set as lock screen">
+          <c:LucideIcon Data="{StaticResource Icon.Lock}" Size="16" />
         </Button>
         <Button Style="{StaticResource GlassButtonStyle}" Command="{x:Bind ViewModel.ApplyCommand, Mode=OneWay}"
                 ToolTipService.ToolTip="Set as wallpaper" AutomationProperties.Name="Set as wallpaper">

@@ -46,6 +46,7 @@ public static class LumaHost
         services.AddSingleton<ImageLoader>();
         services.AddSingleton<IImageLoader>(sp => sp.GetRequiredService<ImageLoader>());
         services.AddSingleton<IImageTranscoder, ImageTranscoder>();
+        services.AddSingleton<ILockScreenApplier, WindowsLockScreenApplier>();
         services.AddSingleton<MemoryDiagnostics>();
         services.AddSingleton<ThemeService>();
         services.AddSingleton<ToastService>();
